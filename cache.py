@@ -8,7 +8,7 @@ import asyncio
 from datetime import datetime, timedelta
 from typing import Dict, Optional
 
-from .config import settings
+from config import settings
 
 
 class EventCache:

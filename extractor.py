@@ -3,8 +3,8 @@
 import json
 from typing import Dict, Any
 from anthropic import Anthropic
-from .config import settings
-from .models import PromptTemplate, ExtractionSchema, WebsiteContent
+from config import settings
+from models import PromptTemplate, ExtractionSchema, WebsiteContent
 
 
 class LLMExtractor:

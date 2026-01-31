@@ -8,12 +8,13 @@ from rich.console import Console
 from rich.progress import Progress, SpinnerColumn, TextColumn
 from rich.table import Table
 
-from src.config import settings
-from src.models import PromptTemplate, ExtractionSchema, EnrichmentResult
-from src.scraper import FirecrawlScraper
-from src.extractor import LLMExtractor
+from config import settings
+from models import PromptTemplate, ExtractionSchema, EnrichmentResult
+from scraper import FirecrawlScraper
+from extractor import LLMExtractor
+from scraper import FirecrawlScraper, MissingAPIKeyError
 
-app = typer.Typer(help="Enrichment Agent - Extract structured data from websites")
+app = typer.Typer(rich_markup_mode=None, add_completion=False)
 console = Console()
 
 
@@ -87,102 +88,130 @@ def enrich(
     prompt: str = typer.Option(..., "--prompt", "-p", help="Prompt template name"),
     company_name: str = typer.Option(None, "--company", "-c", help="Company name"),
     output_file: str = typer.Option(None, "--output", "-o", help="Output JSON file"),
-    var: list[str] = typer.Option(None, "--var", help="Template variables (format: key=value)")
+    var: list[str] = typer.Option(None, "--var", help="Template variables (format: key=value)"),
+    mock: bool = typer.Option(False, "--mock", help="Run without external API calls (uses dummy data)"),
 ):
     """Enrich a website URL using a prompt template and extraction schema."""
-    
-    template_vars = {}
+
+    template_vars: dict[str, str] = {}
     if var:
         for v in var:
             if "=" not in v:
-                console.print(f"[red]Invalid variable format: {v}. Use key=value[/red]")
-                return
+                console.print(f"[red]Invalid variable format:[/red] {v}. Use key=value")
+                raise typer.Exit(code=2)
             key, value = v.split("=", 1)
             template_vars[key.strip()] = value.strip()
-    
+
     if company_name:
         template_vars["company_name"] = company_name
-    
+
     with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"), console=console) as progress:
-        
+
+        # ---- Load schema ----
         task = progress.add_task("Loading schema...", total=None)
         schema_file = settings.SCHEMAS_DIR / f"{schema}.json"
-        
         if not schema_file.exists():
-            console.print(f"[red]Schema not found: {schema_file}[/red]")
-            return
-        
+            progress.update(task, completed=True)
+            console.print(f"[red]Schema not found:[/red] {schema_file}")
+            raise typer.Exit(code=2)
+
         extraction_schema = ExtractionSchema.from_file(str(schema_file))
         progress.update(task, completed=True)
         console.print(f"[green]✓[/green] Loaded schema: {extraction_schema.name}")
-        
+
+        # ---- Load prompt ----
         task = progress.add_task("Loading prompt template...", total=None)
         prompt_file = settings.PROMPTS_DIR / f"{prompt}.txt"
         if not prompt_file.exists():
             prompt_file = settings.PROMPTS_DIR / f"{prompt}.md"
-        
+
         if not prompt_file.exists():
-            console.print(f"[red]Prompt template not found: {prompt}[/red]")
-            return
-        
+            progress.update(task, completed=True)
+            console.print(f"[red]Prompt template not found:[/red] {prompt}")
+            raise typer.Exit(code=2)
+
         prompt_template = PromptTemplate.from_file(str(prompt_file))
         progress.update(task, completed=True)
         console.print(f"[green]✓[/green] Loaded prompt: {prompt_template.name}")
-        
-        task = progress.add_task(f"Scraping {url}...", total=None)
-        scraper = FirecrawlScraper()
-        
-        try:
-            website_content = scraper.scrape_url(url)
-            progress.update(task, completed=True)
-            console.print(f"[green]✓[/green] Scraped website ({len(website_content.markdown)} chars)")
-        except Exception as e:
-            progress.update(task, completed=True)
-            console.print(f"[red]✗[/red] Failed to scrape: {e}")
-            return
-        
-        task = progress.add_task("Extracting data with Claude...", total=None)
-        extractor = LLMExtractor()
-        
-        try:
-            extracted_data = extractor.extract(
-                website_content,
-                prompt_template,
-                extraction_schema,
-                **template_vars
-            )
-            progress.update(task, completed=True)
-            console.print(f"[green]✓[/green] Extracted {len(extracted_data)} fields")
-        except Exception as e:
-            progress.update(task, completed=True)
-            console.print(f"[red]✗[/red] Failed to extract: {e}")
-            return
-    
+
+        # ---- Mock mode: skip everything external ----
+        if mock:
+            console.print("[yellow]Mock mode enabled: skipping scraping + LLM extraction[/yellow]")
+            extracted_data = {
+                "company_name": company_name or "Acme",
+                "website": url,
+                "industry": "Unknown",
+                "short_description": "Mock enrichment result (no API calls).",
+                "location": "Unknown",
+            }
+        else:
+            # ---- Scrape ----
+            task = progress.add_task(f"Scraping {url}...", total=None)
+            try:
+                scraper = FirecrawlScraper()
+                website_content = scraper.scrape_url(url)
+                progress.update(task, completed=True)
+                console.print(f"[green]✓[/green] Scraped website ({len(website_content.markdown)} chars)")
+            except MissingAPIKeyError as e:
+                progress.update(task, completed=True)
+                console.print(f"[red]Error:[/red] {e}")
+                raise typer.Exit(code=2)
+            except Exception as e:
+                progress.update(task, completed=True)
+                console.print(f"[red]✗[/red] Failed to scrape: {e}")
+                raise typer.Exit(code=1)
+
+            # ---- Extract ----
+            task = progress.add_task("Extracting data with Claude...", total=None)
+            try:
+                extractor = LLMExtractor()
+                extracted_data = extractor.extract(
+                    website_content,
+                    prompt_template,
+                    extraction_schema,
+                    **template_vars,
+                )
+                progress.update(task, completed=True)
+                console.print(f"[green]✓[/green] Extracted {len(extracted_data)} fields")
+            except ValueError as e:
+                # handles: ANTHROPIC_API_KEY not set
+                progress.update(task, completed=True)
+                console.print(f"[red]Error:[/red] {e}")
+                raise typer.Exit(code=2)
+            except Exception as e:
+                progress.update(task, completed=True)
+                console.print(f"[red]✗[/red] Failed to extract: {e}")
+                raise typer.Exit(code=1)
+
+    # ---- Build result + save output (shared for mock and real) ----
     result = EnrichmentResult(
         company_name=company_name or url,
         url=url,
         schema_used=extraction_schema.name,
         prompt_used=prompt_template.name,
         extracted_data=extracted_data,
-        model_used=settings.ANTHROPIC_MODEL
+        model_used=settings.ANTHROPIC_MODEL,
     )
-    
+
     console.print("\n[bold cyan]Extraction Results:[/bold cyan]")
     console.print(json.dumps(extracted_data, indent=2))
-    
+
     if output_file:
         output_path = Path(output_file)
     else:
         settings.OUTPUT_DIR.mkdir(exist_ok=True)
         timestamp = result.enriched_at.strftime("%Y%m%d_%H%M%S")
-        safe_name = "".join(c for c in (company_name or "enrichment") if c.isalnum() or c in (' ', '-', '_')).strip()
-        safe_name = safe_name.replace(' ', '_')
+        safe_name = "".join(
+            c for c in (company_name or "enrichment")
+            if c.isalnum() or c in (" ", "-", "_")
+        ).strip().replace(" ", "_")
         output_path = settings.OUTPUT_DIR / f"{safe_name}_{timestamp}.json"
-    
-    with open(output_path, 'w') as f:
+
+    with open(output_path, "w") as f:
         json.dump(result.to_json(), f, indent=2)
-    
+
     console.print(f"\n[green]✓[/green] Saved to: {output_path}")
+
 
 
 @app.command()
