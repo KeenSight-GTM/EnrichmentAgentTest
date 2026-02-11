@@ -1,19 +1,19 @@
-"""LLM-based data extractor using Claude."""
+"""LLM-based data extractor using OpenAI."""
 
 import json
 from typing import Dict, Any
-from anthropic import Anthropic
+from openai import OpenAI
 from .config import settings
 from .models import PromptTemplate, ExtractionSchema, WebsiteContent
 
 
 class LLMExtractor:
-    """Extract structured data using Claude."""
+    """Extract structured data using OpenAI."""
     
     def __init__(self):
-        if not settings.ANTHROPIC_API_KEY:
-            raise ValueError("ANTHROPIC_API_KEY not set")
-        self.client = Anthropic(api_key=settings.ANTHROPIC_API_KEY)
+        if not settings.OPENAI_API_KEY:
+            raise ValueError("OPENAI_API_KEY not set")
+        self.client = OpenAI(api_key=settings.OPENAI_API_KEY)
     
     def extract(
         self,
@@ -39,20 +39,20 @@ class LLMExtractor:
 
     IMPORTANT: Return ONLY valid JSON matching the schema. No markdown, no explanation, just the JSON object."""
         
-        response = self.client.messages.create(
-            model=settings.ANTHROPIC_MODEL,
-            max_tokens=4096,
+        response = self.client.chat.completions.create(
+            model=settings.OPENAI_MODEL,
+            max_completion_tokens=4096,
             messages=[{"role": "user", "content": full_prompt}]
         )
         
-        response_text = response.content[0].text
+        response_text = response.choices[0].message.content or ""
         extracted_data = self._parse_json_response(response_text)
         validated_data = self._validate_against_schema(extracted_data, schema)
         
         return validated_data
     
     def _build_schema_description(self, schema: ExtractionSchema) -> str:
-        """Build a description of the schema for Claude."""
+        """Build a description of the schema for OpenAI."""
         lines = [
             "Extract the following fields according to this schema:",
             "",
@@ -76,7 +76,7 @@ class LLMExtractor:
         return "\n".join(lines)
     
     def _parse_json_response(self, response_text: str) -> Dict[str, Any]:
-        """Parse JSON from Claude's response."""
+        """Parse JSON from OpenAI's response."""
         text = response_text.strip()
         
         if text.startswith("```json"):

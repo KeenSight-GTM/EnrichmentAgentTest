@@ -11,6 +11,9 @@ from pydantic_settings import BaseSettings
 load_dotenv()
 
 
+BASE_DIR = Path(__file__).resolve().parents[1]
+
+
 class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
     
@@ -18,9 +21,9 @@ class Settings(BaseSettings):
     FIRECRAWL_API_KEY: str = os.getenv("FIRECRAWL_API_KEY", "")
     FIRECRAWL_API_URL: str = "https://api.firecrawl.dev/v1"
     
-    # Anthropic API for LLM extraction
-    ANTHROPIC_API_KEY: str = os.getenv("ANTHROPIC_API_KEY", "")
-    ANTHROPIC_MODEL: str = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-20250514")
+    # OPENAI API for LLM extraction
+    OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
+    OPENAI_MODEL: str = os.getenv("OPENAI_MODEL", "gpt-5-mini")
     
     # Bright Data LinkedIn API (primary)
     BRIGHTDATA_API_KEY: str = os.getenv("BRIGHTDATA_API_KEY", "")
@@ -38,9 +41,9 @@ class Settings(BaseSettings):
     )
     
     # Directory settings
-    PROMPTS_DIR: Path = Path("prompts")
-    SCHEMAS_DIR: Path = Path("schemas")
-    OUTPUT_DIR: Path = Path("output")
+    PROMPTS_DIR: Path = BASE_DIR / "prompts"
+    SCHEMAS_DIR: Path = BASE_DIR / "schemas"
+    OUTPUT_DIR: Path = BASE_DIR / "output"
     
     # Request settings
     REQUEST_TIMEOUT: int = 60

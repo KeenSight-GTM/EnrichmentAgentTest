@@ -125,6 +125,8 @@ def enrich(
     template_vars = {}
     if var:
         for v in var:
+            if not v:
+                continue
             if "=" not in v:
                 console.print(f"[red]Invalid variable format: {v}. Use key=value[/red]")
                 return
@@ -177,7 +179,7 @@ def enrich(
             console.print(f"[red]✗[/red] Failed to scrape: {e}")
             return
 
-        task = progress.add_task("Extracting data with Claude...", total=None)
+        task = progress.add_task("Extracting data with OPENAI...", total=None)
         extractor = LLMExtractor()
 
         try:
@@ -200,7 +202,7 @@ def enrich(
         schema_used=extraction_schema.name,
         prompt_used=prompt_template.name,
         extracted_data=extracted_data,
-        model_used=settings.ANTHROPIC_MODEL,
+        model_used=settings.OPENAI_MODEL,
     )
 
     console.print("\n[bold cyan]Extraction Results:[/bold cyan]")
@@ -288,7 +290,7 @@ def batch(
                 schema_used=extraction_schema.name,
                 prompt_used=prompt_template.name,
                 extracted_data=extracted_data,
-                model_used=settings.ANTHROPIC_MODEL,
+                model_used=settings.OPENAI_MODEL,
             )
 
             results.append(result)
