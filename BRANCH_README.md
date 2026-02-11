@@ -74,7 +74,7 @@ To use in production:
 1. Copy `.env.example` to `.env`
 2. Add your API keys:
    - `FIRECRAWL_API_KEY` - For web scraping
-   - `ANTHROPIC_API_KEY` - For LLM extraction
+   - `OPENAI_API_KEY` - For LLM extraction
    - `CLOSEIO_API_KEY` - For email tracking (optional)
    - `DISCORD_WEBHOOK_URL` - For notifications (optional)
 3. Run the services

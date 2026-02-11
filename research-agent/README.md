@@ -57,7 +57,7 @@ python cli.py config-check
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `FIRECRAWL_API_KEY` | Yes (enrichment/research) | Get from https://firecrawl.dev |
-| `ANTHROPIC_API_KEY` | Yes (enrichment) | Get from https://anthropic.com |
+| `OPENAI_API_KEY` | Yes (enrichment) | Get from https://openai.com |
 | `BRIGHTDATA_API_KEY` | Optional (LinkedIn) | For LinkedIn company/profile data |
 | `APIFY_API_KEY` | Optional (LinkedIn fallback) | Alternative LinkedIn source |
 | `GOOGLE_CREDENTIALS_PATH` | Optional (Sheets) | Path to service account JSON for Google Sheets |
@@ -312,7 +312,7 @@ docker build -t research-agent .
 docker run -it --rm \
   -v $(pwd)/output:/app/output \
   -e FIRECRAWL_API_KEY=your_key \
-  -e ANTHROPIC_API_KEY=your_key \
+  -e OPENAI_API_KEY=your_key \
   research-agent \
   enrich https://stripe.com \
   --schema company_profile \
@@ -349,7 +349,7 @@ docker-compose run research-agent enrich https://stripe.com --schema company_pro
 ## Troubleshooting
 
 **API Key Errors**
-- Ensure required keys are set in `.env` (e.g. `FIRECRAWL_API_KEY`, `ANTHROPIC_API_KEY`)
+- Ensure required keys are set in `.env` (e.g. `FIRECRAWL_API_KEY`, `OPENAI_API_KEY`)
 - Run `python cli.py config-check` to verify
 
 **Schema/Prompt Not Found**

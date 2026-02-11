@@ -70,7 +70,7 @@ cd research-agent
 
 # Configure
 cp .env.example .env
-# Add API keys: FIRECRAWL_API_KEY, ANTHROPIC_API_KEY
+# Add API keys: FIRECRAWL_API_KEY, OPENAI_API_KEY
 
 # Run locally
 pip install -r requirements.txt
@@ -108,8 +108,8 @@ curl -X POST http://localhost:8000/test/notification
 ### Research Agent
 - **Firecrawl API** (Required) - Website scraping
   - Get at: https://firecrawl.dev
-- **Anthropic API** (Required) - LLM data extraction
-  - Get at: https://anthropic.com
+- **OPENAI API** (Required) - LLM data extraction
+  - Get at: https://openai.com
 - **Bright Data API** (Optional) - LinkedIn data
   - Get at: https://brightdata.com
 - **Google Service Account** (Optional) - Sheets export

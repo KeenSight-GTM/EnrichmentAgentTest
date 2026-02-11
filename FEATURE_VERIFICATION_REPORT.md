@@ -90,7 +90,7 @@ class FirecrawlScraper:
 
 **Implementation Verified:**
 - ✓ `src/extractor.py` - LLMExtractor class
-- ✓ Claude (Anthropic) integration
+- ✓ OPENAI integration
 - ✓ Schema validation against defined fields
 - ✓ Prompt template rendering with Jinja2
 - ✓ JSON parsing from LLM responses
@@ -237,8 +237,8 @@ EnrichmentAgentTest/
 **`.env.example`** - Template for configuration:
 ```env
 FIRECRAWL_API_KEY=your_firecrawl_api_key_here
-ANTHROPIC_API_KEY=your_anthropic_api_key_here
-ANTHROPIC_MODEL=claude-sonnet-4-20250514
+OPENAI_API_KEY=your_OPENAI_api_key_here
+OPENAI_MODEL=claude-sonnet-4-20250514
 CLOSEIO_API_KEY=your_closeio_api_key_here
 DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
 POLLING_ENABLED=true
@@ -253,7 +253,7 @@ httpx==0.27.2             # HTTP client
 python-dotenv==1.0.1      # Environment variables
 pydantic==2.9.2           # Data validation
 pydantic-settings==2.5.2  # Settings management
-anthropic==0.39.0         # Claude API
+OPENAI==0.39.0         # Claude API
 rich==13.9.2              # Rich terminal output
 jinja2==3.1.4             # Template rendering
 fastapi==0.115.0          # Web framework
@@ -314,7 +314,7 @@ Total: 5/5 features verified
 
 **📋 Needs API Keys for Full Operation:**
 - Firecrawl API (for web scraping)
-- Anthropic API (for LLM extraction)
+- OPENAI API (for LLM extraction)
 - Close.io API (for email tracking)
 - Discord Webhook (for notifications)
 
