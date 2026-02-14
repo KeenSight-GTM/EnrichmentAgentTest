@@ -226,7 +226,7 @@ enrichment-agent/
 - **Jinja2** - Template rendering
 - **HTTPX** - HTTP client
 - **Firecrawl** - Website scraping
-- **Anthropic Claude** - AI extraction
+- **OPEN AI** - AI extraction
 
 ## Next Steps
 

@@ -2,6 +2,10 @@
 
 Two independent microservices for sales prospecting and email tracking automation.
 
+> **📖 Detailed Documentation:**
+> - Research Agent: See [research-agent/README.md](research-agent/README.md)
+> - Email Open Discord Notifier: See [email-open-discord-notifier/README.md](email-open-discord-notifier/README.md)
+
 ## Services Overview
 
 ### 1. Research Agent
@@ -34,18 +38,26 @@ Two independent microservices for sales prospecting and email tracking automatio
 
 ```
 .
+├── README.md                    # This file
+├── .gitignore
 ├── research-agent/              # Service 1: Prospect Research
 │   ├── cli.py                   # CLI application
-│   ├── src/                     # Source code
+│   ├── src/                     # Source code (scraper, extractor, etc.)
+│   ├── prompts/                 # Prompt templates
+│   ├── schemas/                 # Extraction schemas
 │   ├── Dockerfile
 │   ├── docker-compose.yml
+│   ├── requirements.txt
+│   ├── .env.example
 │   └── README.md
 │
 └── email-open-discord-notifier/ # Service 2: Email Tracking
     ├── main.py                  # FastAPI application
-    ├── src/                     # Source code
+    ├── src/                     # Source code (Close.io, Discord, cache)
     ├── Dockerfile
     ├── docker-compose.yml
+    ├── requirements.txt
+    ├── .env.example
     └── README.md
 ```
 
@@ -58,15 +70,16 @@ cd research-agent
 
 # Configure
 cp .env.example .env
-# Add API keys: FIRECRAWL_API_KEY, BRIGHTDATA_API_KEY
+# Add API keys: FIRECRAWL_API_KEY, OPENAI_API_KEY
 
 # Run locally
 pip install -r requirements.txt
-python cli.py research "Acme Corp" --website https://acme.com
+python cli.py list-schemas
+python cli.py enrich https://example.com --schema company_info --prompt company_info
 
 # Or with Docker
 docker-compose build
-docker-compose run research-agent research "Acme Corp" --website https://acme.com
+docker-compose run research-agent list-schemas
 ```
 
 ### Email Open Notifier
@@ -86,17 +99,20 @@ python main.py
 docker-compose up -d
 
 # Test
+curl http://localhost:8000/health
 curl -X POST http://localhost:8000/test/notification
 ```
 
 ## API Keys Required
 
 ### Research Agent
-- **Firecrawl API** - Website scraping
+- **Firecrawl API** (Required) - Website scraping
   - Get at: https://firecrawl.dev
-- **Bright Data API** - LinkedIn data
+- **OPENAI API** (Required) - LLM data extraction
+  - Get at: https://openai.com
+- **Bright Data API** (Optional) - LinkedIn data
   - Get at: https://brightdata.com
-- **Google Service Account** (optional) - Sheets export
+- **Google Service Account** (Optional) - Sheets export
   - Create at: https://console.cloud.google.com
 
 ### Email Open Notifier

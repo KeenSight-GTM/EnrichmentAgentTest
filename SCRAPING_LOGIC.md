@@ -505,15 +505,15 @@ if not key_points:
 You can enhance key points with LLM summarization:
 
 ```python
-from anthropic import Anthropic
+from openai import OpenAI
 
 def enhance_key_points(content: str) -> List[str]:
-    """Use Claude to extract better key points."""
+    """Use gpt to extract better key points."""
     
-    client = Anthropic(api_key=settings.ANTHROPIC_API_KEY)
+    client = OpenAI(api_key=settings.OPENAI_API_KEY)
     
-    response = client.messages.create(
-        model="claude-sonnet-4-20250514",
+    response = client.chat.compilations.create(
+        model="gpt-5",
         max_tokens=1000,
         messages=[{
             "role": "user",
@@ -526,7 +526,7 @@ Format as bullet points."""
     )
     
     # Parse bullet points from response
-    return parse_bullet_points(response.content[0].text)
+    return parse_bullet_points(response.choices[0].message.content or "")
 ```
 
 This would give even better quality but adds cost and latency.
