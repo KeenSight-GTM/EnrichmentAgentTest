@@ -1,0 +1,15 @@
+{
+  "company_name": "https://acme.com",
+  "url": "https://acme.com",
+  "schema_used": "company_enrichment",
+  "prompt_used": "default",
+  "extracted_data": {
+    "company_name": "Acme",
+    "website": "https://acme.com",
+    "industry": "Unknown",
+    "short_description": "Mock enrichment result (no API calls).",
+    "location": "Unknown"
+  },
+  "enriched_at": "2026-02-02T09:38:00.306142",
+  "model_used": "claude-sonnet-4-20250514"
+}
