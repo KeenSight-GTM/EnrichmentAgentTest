@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Enrichment Agent CLI - Extract structured data from websites."""
 
+
 import json
 from pathlib import Path
 import typer
