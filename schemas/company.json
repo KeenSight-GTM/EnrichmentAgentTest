@@ -1,0 +1,11 @@
+{
+  "name": "company_enrichment",
+  "description": "Basic company enrichment schema",
+  "fields": {
+    "company_name": { "type": "string", "description": "Company legal or brand name" },
+    "website": { "type": "string", "description": "Primary website URL" },
+    "industry": { "type": "string", "description": "Industry/category" },
+    "short_description": { "type": "string", "description": "One-sentence description" },
+    "location": { "type": "string", "description": "HQ location (city/country)" }
+  }
+}

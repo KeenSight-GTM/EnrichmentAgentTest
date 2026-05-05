@@ -2,9 +2,12 @@
 
 from typing import Optional
 import httpx
-from .config import settings
-from .models import WebsiteContent
+from config import settings
+from models import WebsiteContent
 
+
+class MissingAPIKeyError(RuntimeError):
+    """Raised when required API key is missing."""
 
 class FirecrawlScraper:
     """Scrape website content using Firecrawl API."""
@@ -13,11 +16,11 @@ class FirecrawlScraper:
         self.api_key = api_key or settings.FIRECRAWL_API_KEY
         self.base_url = settings.FIRECRAWL_API_URL
         
-        if not self.api_key:
-            raise ValueError("FIRECRAWL_API_KEY not set")
     
     def scrape_url(self, url: str) -> WebsiteContent:
         """Scrape a single URL."""
+        if not self.api_key:
+            raise MissingAPIKeyError("FIRECRAWL_API_KEY is not set. Add it to .env and retry.")
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json"
